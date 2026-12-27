@@ -171,6 +171,8 @@ code {
 
 /* Features */
 .features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.steps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.steps-row p { font-size: 0.9rem; color: var(--muted); }
 .feat {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
 }
@@ -195,6 +197,6 @@ code {
 .footer-links { display: flex; gap: 18px; }
 
 @media (max-width: 860px) {
-  .hero-grid, .builder-grid, .features-grid, .code-pair, .security-grid { grid-template-columns: 1fr; }
+  .hero-grid, .builder-grid, .features-grid, .code-pair, .security-grid, .steps-row { grid-template-columns: 1fr; }
   .nav-links a:not(.btn) { display: none; }
 }

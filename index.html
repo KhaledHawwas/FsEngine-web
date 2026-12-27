@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FsEngine — High-Performance Windows File Engine for AI Agents</title>
-  <meta name="description" content="Index millions of NTFS files in seconds, cache queries & plugin extractions in SQLite FTS5, run Roslyn LINQ scripts, and approve file actions via native WPF GUI." />
+  <title>FsEngine — Fast NTFS File Engine for AI Agents</title>
+  <meta name="description" content="A software that reads and indexes NTFS and caches each query, making AI agents inspect millions of files very fast." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,9 +15,10 @@
         <span>FsEngine</span>
       </a>
       <nav class="nav-links">
+        <a href="#why">Why</a>
+        <a href="#how">How it works</a>
+        <a href="#use">To use</a>
         <a href="#download">Download</a>
-        <a href="#features">Features</a>
-        <a href="#plugins">Plugins</a>
         <a href="#security">Security</a>
         <a class="btn btn-sm btn-ghost" href="https://github.com/KhaledHawwas/FsEngine" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
@@ -33,198 +34,170 @@
             <span class="pill-live"></span>
             <span id="release-badge">Windows x64 · Open Source (MIT)</span>
           </div>
-          <h1>A blazing-fast local file engine built for <span class="accent">AI agents</span>.</h1>
+          <h1>Inspect millions of files in <span class="accent">milliseconds</span>.</h1>
           <p class="hero-sub">
-            Index <strong>4+ million NTFS files</strong> in seconds into RAM, search extracted PDFs, archives, and media with <strong>SQLite FTS5</strong>, run <strong>Roslyn C# LINQ</strong> queries, and review file changes in a native <strong>WPF approval GUI</strong>.
+            A software that reads and indexes NTFS and caches each query, making AI agents inspect millions of files very fast.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="#download">Build Your Download</a>
-            <a class="btn btn-ghost" href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">View Releases</a>
-          </div>
-          <div class="hero-metrics">
-            <div><strong>~6s</strong><span>4M NTFS entries indexed</span></div>
-            <div><strong>1–5 ms</strong><span>Cached query &amp; FTS5 hits</span></div>
-            <div><strong>Zero</strong><span>Background telemetry</span></div>
+            <a class="btn btn-primary" href="#download">Download</a>
+            <a class="btn btn-ghost" href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">Releases</a>
           </div>
         </div>
 
         <div class="terminal">
           <div class="term-bar">
             <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-            <span class="term-title">AI Agent CLI — fs.exe</span>
+            <span class="term-title">fs.exe</span>
           </div>
-          <pre class="term-body"><code><span class="c-muted"># 1. Teach any AI agent (Antigravity, Copilot, Claude) in 1 call</span>
-<span class="c-cmd">fs guide</span>
-
-<span class="c-muted"># 2. Index NTFS drives into RAM + live USN Journal sync</span>
+          <pre class="term-body"><code><span class="c-muted"># Index NTFS drive into RAM</span>
 <span class="c-cmd">fs index C</span>
 <span class="c-ok">{"ok":true,"data":{"drive":"C:","entryCount":2049615,"initialIndexMs":3240}}</span>
 
-<span class="c-muted"># 3. Run Roslyn C# LINQ directly on RAM index (2-level cached)</span>
-<span class="c-cmd">'Files.Where(x => x.IsIn(Paths.Downloads)).Biggest(5)' | fs query --expr -</span>
-<span class="c-ok">{"ok":true,"fromCache":true,"elapsedMs":1,"data":{...}}</span>
+<span class="c-muted"># Query millions of files (cached)</span>
+<span class="c-cmd">fs search --ext .pdf --in Downloads --limit 20</span>
+<span class="c-ok">{"ok":true,"fromCache":true,"elapsedMs":1,"data":{"count":20,"hits":[...]}}</span>
 
-<span class="c-muted"># 4. Search inside cached PDFs &amp; archives via SQLite FTS5</span>
-<span class="c-cmd">fs content "invoice 2026" --plugin pdf</span>
-<span class="c-ok">{"ok":true,"fromCache":true,"elapsedMs":3,"data":{"count":4,"hits":[...]}}</span></code></pre>
+<span class="c-muted"># Run C# LINQ directly on the in-memory index</span>
+<span class="c-cmd">'Files.Where(x => x.IsIn(Paths.Downloads)).Biggest(5)' | fs query --expr -</span>
+<span class="c-ok">{"ok":true,"fromCache":true,"elapsedMs":1,"data":{...}}</span></code></pre>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE DOWNLOAD BUILDER -->
+    <!-- WHY -->
+    <section id="why" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Why?</h2>
+          <p>Normally, AI agents use the command line and inspect files one by one — walking folders recursively and taking minutes per query:</p>
+        </div>
+        <div class="code-pair">
+          <div class="card">
+            <div class="step-label">Without FsEngine (Slow — walks disk every time)</div>
+            <pre class="mini-code"><code>Get-ChildItem C:\ -Recurse -Filter *.pdf -ErrorAction SilentlyContinue
+dir C:\ /s /b *.pdf
+where /r C:\ *invoice*</code></pre>
+          </div>
+          <div class="card">
+            <div class="step-label">With FsEngine (Fast — RAM NTFS index + SQLite cache)</div>
+            <pre class="mini-code"><code>fs search --ext .pdf --drive C
+fs search invoice --in Downloads
+'Files.DuplicatesBy(x => (x.Extension, x.Size))' | fs query --expr -</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>How it works?</h2>
+        </div>
+        <div class="features-grid">
+          <div class="feat">
+            <h3><code>fs-daemon.exe</code></h3>
+            <p>The core background process that reads the NTFS MFT, keeps the file index live in RAM, and caches queries in SQLite.</p>
+          </div>
+          <div class="feat">
+            <h3><code>fs.exe</code></h3>
+            <p>The lightweight command-line interface that AI agents call to search, query, and inspect files in milliseconds (no Admin needed).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TO USE -->
+    <section id="use" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>To use</h2>
+          <p>Extract the folder, run <code>fs-daemon.exe</code> as Administrator, then give your AI agent this prompt:</p>
+        </div>
+
+        <div class="steps-row">
+          <div class="card">
+            <div class="step-label">Step 1</div>
+            <p>Extract the downloaded zip folder anywhere on your PC.</p>
+          </div>
+          <div class="card">
+            <div class="step-label">Step 2</div>
+            <p>Run <code>fs-daemon.exe</code> as <strong>Administrator</strong> (needed to read NTFS).</p>
+          </div>
+          <div class="card">
+            <div class="step-label">Step 3</div>
+            <p>Give your AI agent (Antigravity, Copilot, Claude Code) the prompt below.</p>
+          </div>
+        </div>
+
+        <div class="script-box" style="margin-top: 20px;">
+          <div class="script-head">
+            <span>Prompt to give your AI agent</span>
+            <button class="btn btn-sm btn-primary" id="copy-prompt-btn" type="button">Copy Prompt</button>
+          </div>
+          <pre><code id="ai-prompt">You have a fast local file engine installed at "C:\path\to\FsEngine\fs.exe".
+First run `fs.exe guide` to learn how it works and all available commands.
+Use `fs.exe` instead of slow recursive directory scans whenever you need to search, analyze, or inspect my files.</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
     <section id="download" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Pick your core &amp; optional plugins</h2>
-          <p>Keep your install lean. Download only the core engine and the exact plugins you need—every file comes directly from verified <a href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">GitHub Releases</a>.</p>
+          <h2>Download</h2>
+          <p>Choose the package that fits your machine. Every file comes directly from <a href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">GitHub Releases</a>.</p>
         </div>
 
         <div class="builder-grid">
-          <!-- Step 1: Core -->
           <div class="card">
-            <div class="step-label">1. Choose Core Package</div>
-            <label class="choice-card" id="core-standalone-card">
+            <div class="step-label">1. Choose Package</div>
+            <label class="choice-card">
               <input type="radio" name="core" value="standalone" checked />
               <div class="choice-content">
                 <div class="choice-top">
                   <strong>Standalone (Zero Installs)</strong>
                   <span class="tag" id="size-standalone">~66.8 MB</span>
                 </div>
-                <p>Bundles .NET 10 runtime shared across <code>fs-daemon.exe</code>, <code>fs.exe</code>, and <code>fs-ui.exe</code>. Just unzip and run.</p>
+                <p>Bundles the .NET 10 runtime. Just extract and run.</p>
               </div>
             </label>
 
-            <label class="choice-card" id="core-net10-card">
+            <label class="choice-card">
               <input type="radio" name="core" value="net10" />
               <div class="choice-content">
                 <div class="choice-top">
                   <strong>Lightweight (.NET 10 Required)</strong>
                   <span class="tag tag-green" id="size-net10">~6.7 MB</span>
                 </div>
-                <p>Ultra-small download if you already have the .NET 10 Desktop Runtime installed.</p>
+                <p>Smaller download if you already have the .NET 10 Desktop Runtime installed.</p>
               </div>
             </label>
 
-            <div class="step-label" style="margin-top: 22px;">2. Select Optional Plugins (.dll zips)</div>
-            <div class="plugin-list">
-              <label class="plugin-row">
-                <input type="checkbox" class="plugin-cb" value="PdfPlugin.zip" checked />
-                <div class="plugin-meta">
-                  <div class="choice-top">
-                    <strong>PdfPlugin</strong>
-                    <span class="tag" id="size-PdfPlugin.zip">~1.7 MB</span>
-                  </div>
-                  <p>Extracts full text, page chunks, and metadata from <code>.pdf</code> files using PdfPig.</p>
-                </div>
-              </label>
-
-              <label class="plugin-row">
-                <input type="checkbox" class="plugin-cb" value="ArchivePlugin.zip" checked />
-                <div class="plugin-meta">
-                  <div class="choice-top">
-                    <strong>ArchivePlugin</strong>
-                    <span class="tag" id="size-ArchivePlugin.zip">~0.4 MB</span>
-                  </div>
-                  <p>Inspects file listings &amp; sizes inside <code>.zip</code>, <code>.7z</code>, <code>.rar</code>, <code>.tar</code>, <code>.gz</code> without extracting.</p>
-                </div>
-              </label>
-
-              <label class="plugin-row">
-                <input type="checkbox" class="plugin-cb" value="MediaPlugin.zip" />
-                <div class="plugin-meta">
-                  <div class="choice-top">
-                    <strong>MediaPlugin</strong>
-                    <span class="tag" id="size-MediaPlugin.zip">~0.5 MB</span>
-                  </div>
-                  <p>Extracts image resolution/EXIF and audio/video duration, bitrate, codecs &amp; tags.</p>
-                </div>
-              </label>
+            <div class="script-box" style="margin-top: 16px;">
+              <div class="script-head">
+                <span>Check if you already have .NET 10 installed</span>
+                <button class="btn btn-sm btn-ghost" id="copy-check-btn" type="button">Copy</button>
+              </div>
+              <pre><code id="dotnet-check-cmd">dotnet --list-runtimes | findstr "WindowsDesktop.App 10."</code></pre>
             </div>
+            <p class="hint">If that prints a line like <code>Microsoft.WindowsDesktop.App 10.x.x</code>, you can use the <strong>Lightweight</strong> zip.</p>
           </div>
 
-          <!-- Step 2: Output -->
           <div class="card card-output">
-            <div class="output-header">
-              <div>
-                <div class="step-label">3. Download or Install via PowerShell</div>
-                <div class="total-line">Total download: <strong id="total-size">~68.9 MB</strong> · Release <code id="release-tag">v1.0.0</code></div>
-              </div>
-            </div>
+            <div class="step-label">2. Download (<code id="release-tag">v1.0.0</code>)</div>
+            <div class="total-line">Selected size: <strong id="total-size">~66.8 MB</strong></div>
 
             <div class="direct-downloads" id="direct-links"></div>
 
             <div class="script-box">
               <div class="script-head">
-                <span>One-Line PowerShell Setup (with SHA-256 verification)</span>
+                <span>Or download &amp; extract via PowerShell</span>
                 <button class="btn btn-sm btn-primary" id="copy-script-btn" type="button">Copy</button>
               </div>
               <pre><code id="install-script">Loading latest release...</code></pre>
             </div>
-
-            <p class="hint">
-              Run <code>fs-daemon.exe</code> as <strong>Administrator</strong> once to index NTFS drives. <code>fs.exe</code> and AI agents never need Admin.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURES -->
-    <section id="features" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2>Engineered for speed, caching &amp; human control</h2>
-        </div>
-        <div class="features-grid">
-          <div class="feat">
-            <div class="feat-icon">⚡</div>
-            <h3>Raw NTFS USN Indexing</h3>
-            <p>Reads the NTFS MFT directly via <code>FSCTL_ENUM_USN_DATA</code> and tails live changes with <code>FSCTL_READ_USN_JOURNAL</code>—no slow recursive directory walks.</p>
-          </div>
-          <div class="feat">
-            <div class="feat-icon">🧠</div>
-            <h3>3-Tier Caching + FTS5</h3>
-            <p>RAM stat cache keyed by <code>(FRN, LastUsn)</code>, in-memory Roslyn delegate cache, and persistent SQLite WAL + FTS5 cache that survives file renames and moves.</p>
-          </div>
-          <div class="feat">
-            <div class="feat-icon">🧩</div>
-            <h3>Roslyn C# Scripting</h3>
-            <p>AI agents can run full LINQ expressions (<code>DuplicatesBy</code>, <code>Biggest</code>, <code>CountBy</code>, <code>Descendants</code>) directly against the live RAM index via <code>fs query --expr -</code>.</p>
-          </div>
-          <div class="feat">
-            <div class="feat-icon">🛡️</div>
-            <h3>Human-in-the-Loop WPF GUI</h3>
-            <p><code>fs review</code> opens a native dark WPF approval window with checkboxes, Reveal in Explorer, live progress bar, and Windows Recycle Bin safety before any file is moved or recycled.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PLUGINS -->
-    <section id="plugins" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Dual Plugin Architecture (<code>.dll</code> or <code>.exe</code>)</h2>
-          <p>Use tiny 0.4–1.7 MB <code>.NET</code> DLL plugins for maximum speed, or drop in any native <code>.exe</code> / CLI tool via a <code>plugin.json</code> manifest.</p>
-        </div>
-        <div class="code-pair">
-          <div class="card">
-            <div class="step-label">Install from local zip or URL with SHA-256 check</div>
-            <pre class="mini-code"><code>fs plugin install https://github.com/KhaledHawwas/FsEngine/releases/latest/download/PdfPlugin.zip --sha256 &lt;hash&gt;
-fs plugin list
-fs extract --in Downloads --ext .pdf --limit 50
-fs content "architecture" --plugin pdf</code></pre>
-          </div>
-          <div class="card">
-            <div class="step-label">Subprogram manifest (plugin.json)</div>
-            <pre class="mini-code"><code>{
-  "id": "my-ocr",
-  "version": "1.0.0",
-  "extensions": [".pdf", ".png"],
-  "command": "my-ocr.exe",
-  "args": ["--file", "{path}"],
-  "mode": "batch"
-}</code></pre>
           </div>
         </div>
       </div>
@@ -234,36 +207,17 @@ fs content "architecture" --plugin pdf</code></pre>
     <section id="security" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>Verifiable Security &amp; Zero Telemetry</h2>
-          <p>Every official release is built exclusively on GitHub Actions from public source code—never on a developer laptop.</p>
+          <h2>Verifiable Security</h2>
+          <p>Every official release is built exclusively on GitHub Actions from public source code—never on a developer side.</p>
         </div>
-        <div class="security-grid">
-          <div class="card">
-            <h3>1. Cryptographic Build Provenance</h3>
-            <p>Verify any downloaded <code>.zip</code> against GitHub's SLSA/Sigstore attestation in one command:</p>
-            <pre class="mini-code"><code>gh attestation verify FsEngine-win-x64.zip --owner KhaledHawwas</code></pre>
-          </div>
-          <div class="card">
-            <h3>2. Code Signing &amp; Privacy</h3>
-            <p>Free code signing provided by <a href="https://signpath.io/" target="_blank" rel="noreferrer">SignPath.io</a>, certificate by <a href="https://signpath.org/" target="_blank" rel="noreferrer">SignPath Foundation</a>.</p>
-            <p style="margin-top: 8px;">Local-only Named Pipe IPC, zero background telemetry, and editable opt-in feedback via <code>fs feedback</code>.</p>
-            <a class="link" href="https://github.com/KhaledHawwas/FsEngine/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Read SECURITY.md →</a>
-          </div>
+        <div class="card" style="max-width: 720px;">
+          <h3 style="margin-bottom: 8px;">Cryptographic Build Provenance</h3>
+          <p style="color: var(--muted); font-size: 0.92rem;">Verify any downloaded <code>.zip</code> against GitHub's SLSA/Sigstore attestation in one command:</p>
+          <pre class="mini-code"><code>gh attestation verify FsEngine-win-x64.zip --owner KhaledHawwas</code></pre>
         </div>
       </div>
     </section>
   </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>FsEngine · MIT License · Built by <a href="https://github.com/KhaledHawwas" target="_blank" rel="noreferrer">Khaled Hawwas</a></span>
-      <div class="footer-links">
-        <a href="https://github.com/KhaledHawwas/FsEngine" target="_blank" rel="noreferrer">Source</a>
-        <a href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">Releases</a>
-        <a href="https://github.com/KhaledHawwas/FsEngine/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
-      </div>
-    </div>
-  </footer>
 
   <script src="app.js"></script>
 </body>
