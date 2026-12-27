@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FsEngine — Fast NTFS File Engine for AI Agents</title>
-  <meta name="description" content="A software that reads and indexes NTFS and caches each query, making AI agents inspect millions of files very fast." />
+  <title>FsEngine</title>
+  <meta name="description" content="Reads and indexes NTFS and caches queries so AI agents can inspect files fast." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,8 +17,8 @@
       <nav class="nav-links">
         <a href="#why">Why</a>
         <a href="#how">How it works</a>
-        <a href="#use">To use</a>
         <a href="#download">Download</a>
+        <a href="#use">To use</a>
         <a href="#security">Security</a>
         <a class="btn btn-sm btn-ghost" href="https://github.com/KhaledHawwas/FsEngine" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
@@ -32,15 +32,14 @@
         <div>
           <div class="pill">
             <span class="pill-live"></span>
-            <span id="release-badge">Windows x64 · Open Source (MIT)</span>
+            <span id="release-badge">Windows x64 · MIT</span>
           </div>
-          <h1>Inspect millions of files in <span class="accent">milliseconds</span>.</h1>
+          <h1>FsEngine</h1>
           <p class="hero-sub">
-            A software that reads and indexes NTFS and caches each query, making AI agents inspect millions of files very fast.
+            Reads and indexes NTFS and caches each query so AI agents can inspect millions of files fast.
           </p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="#download">Download</a>
-            <a class="btn btn-ghost" href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">Releases</a>
           </div>
         </div>
 
@@ -53,11 +52,7 @@
 <span class="c-cmd">fs index C</span>
 <span class="c-ok">{"ok":true,"data":{"drive":"C:","entryCount":2049615,"initialIndexMs":3240}}</span>
 
-<span class="c-muted"># Query millions of files (cached)</span>
-<span class="c-cmd">fs search --ext .pdf --in Downloads --limit 20</span>
-<span class="c-ok">{"ok":true,"fromCache":true,"elapsedMs":1,"data":{"count":20,"hits":[...]}}</span>
-
-<span class="c-muted"># Run C# LINQ directly on the in-memory index</span>
+<span class="c-muted"># Run C# LINQ on the in-memory index</span>
 <span class="c-cmd">'Files.Where(x => x.IsIn(Paths.Downloads)).Biggest(5)' | fs query --expr -</span>
 <span class="c-ok">{"ok":true,"fromCache":true,"elapsedMs":1,"data":{...}}</span></code></pre>
         </div>
@@ -69,17 +64,17 @@
       <div class="container">
         <div class="section-head">
           <h2>Why?</h2>
-          <p>Normally, AI agents use the command line and inspect files one by one — walking folders recursively and taking minutes per query:</p>
+          <p>AI agents normally use the command line and inspect files one by one:</p>
         </div>
         <div class="code-pair">
           <div class="card">
-            <div class="step-label">Without FsEngine (Slow — walks disk every time)</div>
+            <div class="step-label">Without FsEngine</div>
             <pre class="mini-code"><code>Get-ChildItem C:\ -Recurse -Filter *.pdf -ErrorAction SilentlyContinue
 dir C:\ /s /b *.pdf
 where /r C:\ *invoice*</code></pre>
           </div>
           <div class="card">
-            <div class="step-label">With FsEngine (Fast — RAM NTFS index + SQLite cache)</div>
+            <div class="step-label">With FsEngine</div>
             <pre class="mini-code"><code>fs search --ext .pdf --drive C
 fs search invoice --in Downloads
 'Files.DuplicatesBy(x => (x.Extension, x.Size))' | fs query --expr -</code></pre>
@@ -97,70 +92,34 @@ fs search invoice --in Downloads
         <div class="features-grid">
           <div class="feat">
             <h3><code>fs-daemon.exe</code></h3>
-            <p>The core background process that reads the NTFS MFT, keeps the file index live in RAM, and caches queries in SQLite.</p>
+            <p>The core process. Reads NTFS, holds the index in RAM, and caches queries in SQLite.</p>
           </div>
           <div class="feat">
             <h3><code>fs.exe</code></h3>
-            <p>The lightweight command-line interface that AI agents call to search, query, and inspect files in milliseconds (no Admin needed).</p>
+            <p>The command-line interface. Talks to <code>fs-daemon.exe</code> over a local Named Pipe (no Admin needed).</p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TO USE -->
-    <section id="use" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2>To use</h2>
-          <p>Extract the folder, run <code>fs-daemon.exe</code> as Administrator, then give your AI agent this prompt:</p>
-        </div>
-
-        <div class="steps-row">
-          <div class="card">
-            <div class="step-label">Step 1</div>
-            <p>Extract the downloaded zip folder anywhere on your PC.</p>
-          </div>
-          <div class="card">
-            <div class="step-label">Step 2</div>
-            <p>Run <code>fs-daemon.exe</code> as <strong>Administrator</strong> (needed to read NTFS).</p>
-          </div>
-          <div class="card">
-            <div class="step-label">Step 3</div>
-            <p>Give your AI agent (Antigravity, Copilot, Claude Code) the prompt below.</p>
-          </div>
-        </div>
-
-        <div class="script-box" style="margin-top: 20px;">
-          <div class="script-head">
-            <span>Prompt to give your AI agent</span>
-            <button class="btn btn-sm btn-primary" id="copy-prompt-btn" type="button">Copy Prompt</button>
-          </div>
-          <pre><code id="ai-prompt">You have a fast local file engine installed at "C:\path\to\FsEngine\fs.exe".
-First run `fs.exe guide` to learn how it works and all available commands.
-Use `fs.exe` instead of slow recursive directory scans whenever you need to search, analyze, or inspect my files.</code></pre>
         </div>
       </div>
     </section>
 
     <!-- DOWNLOAD -->
-    <section id="download" class="section">
+    <section id="download" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <h2>Download</h2>
-          <p>Choose the package that fits your machine. Every file comes directly from <a href="https://github.com/KhaledHawwas/FsEngine/releases" target="_blank" rel="noreferrer">GitHub Releases</a>.</p>
         </div>
 
         <div class="builder-grid">
           <div class="card">
-            <div class="step-label">1. Choose Package</div>
+            <div class="step-label">1. Package</div>
             <label class="choice-card">
               <input type="radio" name="core" value="standalone" checked />
               <div class="choice-content">
                 <div class="choice-top">
-                  <strong>Standalone (Zero Installs)</strong>
+                  <strong>Standalone</strong>
                   <span class="tag" id="size-standalone">~66.8 MB</span>
                 </div>
-                <p>Bundles the .NET 10 runtime. Just extract and run.</p>
+                <p>Includes .NET 10 runtime. Extract and run.</p>
               </div>
             </label>
 
@@ -168,32 +127,32 @@ Use `fs.exe` instead of slow recursive directory scans whenever you need to sear
               <input type="radio" name="core" value="net10" />
               <div class="choice-content">
                 <div class="choice-top">
-                  <strong>Lightweight (.NET 10 Required)</strong>
+                  <strong>Requires .NET 10</strong>
                   <span class="tag tag-green" id="size-net10">~6.7 MB</span>
                 </div>
-                <p>Smaller download if you already have the .NET 10 Desktop Runtime installed.</p>
+                <p>Uses your installed .NET 10 Desktop Runtime.</p>
               </div>
             </label>
 
             <div class="script-box" style="margin-top: 16px;">
               <div class="script-head">
-                <span>Check if you already have .NET 10 installed</span>
+                <span>Check if .NET 10 is installed</span>
                 <button class="btn btn-sm btn-ghost" id="copy-check-btn" type="button">Copy</button>
               </div>
               <pre><code id="dotnet-check-cmd">dotnet --list-runtimes | findstr "WindowsDesktop.App 10."</code></pre>
             </div>
-            <p class="hint">If that prints a line like <code>Microsoft.WindowsDesktop.App 10.x.x</code>, you can use the <strong>Lightweight</strong> zip.</p>
+            <p class="hint">If it prints <code>Microsoft.WindowsDesktop.App 10.x.x</code>, you can use the 6.7 MB zip.</p>
           </div>
 
           <div class="card card-output">
-            <div class="step-label">2. Download (<code id="release-tag">v1.0.0</code>)</div>
-            <div class="total-line">Selected size: <strong id="total-size">~66.8 MB</strong></div>
+            <div class="step-label">2. Files (<code id="release-tag">v1.0.0</code>)</div>
+            <div class="total-line">Size: <strong id="total-size">~66.8 MB</strong></div>
 
             <div class="direct-downloads" id="direct-links"></div>
 
             <div class="script-box">
               <div class="script-head">
-                <span>Or download &amp; extract via PowerShell</span>
+                <span>PowerShell</span>
                 <button class="btn btn-sm btn-primary" id="copy-script-btn" type="button">Copy</button>
               </div>
               <pre><code id="install-script">Loading latest release...</code></pre>
@@ -203,16 +162,49 @@ Use `fs.exe` instead of slow recursive directory scans whenever you need to sear
       </div>
     </section>
 
+    <!-- TO USE -->
+    <section id="use" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>To use</h2>
+          <p>Extract the folder, run <code>fs-daemon.exe</code> as Administrator, then give the AI this prompt:</p>
+        </div>
+
+        <div class="steps-row">
+          <div class="card step-card">
+            <span class="step-num">1</span>
+            <p>Extract the zip folder.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">2</span>
+            <p>Run <code>fs-daemon.exe</code> as Administrator.</p>
+          </div>
+          <div class="card step-card">
+            <span class="step-num">3</span>
+            <p>Give the AI the prompt below.</p>
+          </div>
+        </div>
+
+        <div class="script-box" style="margin-top: 20px;">
+          <div class="script-head">
+            <span>AI Prompt</span>
+            <button class="btn btn-sm btn-primary" id="copy-prompt-btn" type="button">Copy Prompt</button>
+          </div>
+          <pre><code id="ai-prompt">You have a local file engine at "%USERPROFILE%\Downloads\FsEngine-win-x64\fs.exe".
+First run `fs.exe guide` to learn how it works and all available commands.</code></pre>
+        </div>
+      </div>
+    </section>
+
     <!-- SECURITY -->
     <section id="security" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>Verifiable Security</h2>
-          <p>Every official release is built exclusively on GitHub Actions from public source code—never on a developer side.</p>
+          <h2>Security</h2>
+          <p>Every release is built on GitHub Actions from public source code—never on a developer side.</p>
         </div>
         <div class="card" style="max-width: 720px;">
-          <h3 style="margin-bottom: 8px;">Cryptographic Build Provenance</h3>
-          <p style="color: var(--muted); font-size: 0.92rem;">Verify any downloaded <code>.zip</code> against GitHub's SLSA/Sigstore attestation in one command:</p>
+          <p style="color: var(--muted); font-size: 0.92rem;">Verify a downloaded <code>.zip</code> against GitHub build provenance:</p>
           <pre class="mini-code"><code>gh attestation verify FsEngine-win-x64.zip --owner KhaledHawwas</code></pre>
         </div>
       </div>

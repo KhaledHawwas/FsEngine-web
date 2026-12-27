@@ -39,12 +39,21 @@ function updateUI() {
     </a>
   `;
 
+  const folderName = coreFile.replace(/\.zip$/i, "");
+  const promptEl = document.getElementById("ai-prompt");
+  if (promptEl) {
+    promptEl.textContent = [
+      `You have a local file engine at "%USERPROFILE%\\Downloads\\${folderName}\\fs.exe".`,
+      `First run \`fs.exe guide\` to learn how it works and all available commands.`
+    ].join("\n");
+  }
+
   const lines = [
     `$dir = "$env:LOCALAPPDATA\\FsEngine\\bin"`,
     `New-Item -ItemType Directory -Force $dir | Out-Null`,
     `Invoke-WebRequest "${getAssetUrl(coreFile)}" -OutFile "$dir\\core.zip"`,
     `Expand-Archive "$dir\\core.zip" $dir -Force; Remove-Item "$dir\\core.zip"`,
-    `# Run "$dir\\fs-daemon.exe" as Administrator, then give your AI the prompt above`
+    `# Run "$dir\\fs-daemon.exe" as Administrator, then give your AI the prompt below`
   ];
   document.getElementById("install-script").textContent = lines.join("\n");
 }
